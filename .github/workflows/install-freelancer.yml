@@ -22,7 +22,7 @@ jobs:
       - name: Prepare release
         run: |
           mkdir -p release
-          cp local_agent.py release/
+          cp local_agent.py dashboard.py release/
           mkdir -p release/scripts
           cp scripts/install-all.sh release/scripts/
           tar -czf freelancer-release.tar.gz -C release .
