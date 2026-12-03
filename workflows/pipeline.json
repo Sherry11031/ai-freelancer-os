@@ -1,19 +1,20 @@
 {
-  "status": "design-only",
+  "status": "local-mvp",
+  "runtime": "python+ollama",
+  "budgetEUR": 0,
   "stages": [
-    "research",
-    "audit",
-    "design",
-    "review",
-    "draft"
+    "manual lead import",
+    "HTML audit",
+    "local AI draft",
+    "owner review"
   ],
   "outreach": {
-    "enabled": false,
-    "requiresConsentEvidence": true,
-    "requiresOwnerApproval": true
+    "enabled": false
   },
-  "limits": {
-    "dailyLeads": 20,
-    "dailyConcepts": 2
+  "deployment": {
+    "automatic": false
+  },
+  "schedule": {
+    "enabled": false
   }
 }
