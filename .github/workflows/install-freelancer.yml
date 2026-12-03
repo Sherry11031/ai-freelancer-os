@@ -24,7 +24,7 @@ jobs:
           mkdir -p release
           cp local_agent.py dashboard.py release/
           mkdir -p release/scripts
-          cp scripts/install-all.sh release/scripts/
+          cp scripts/install-all.sh scripts/freelancer-dashboard.service release/scripts/
           tar -czf freelancer-release.tar.gz -C release .
       - name: Configure SSH
         env:
