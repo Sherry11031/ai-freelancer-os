@@ -1,0 +1,19 @@
+{
+  "status": "design-only",
+  "stages": [
+    "research",
+    "audit",
+    "design",
+    "review",
+    "draft"
+  ],
+  "outreach": {
+    "enabled": false,
+    "requiresConsentEvidence": true,
+    "requiresOwnerApproval": true
+  },
+  "limits": {
+    "dailyLeads": 20,
+    "dailyConcepts": 2
+  }
+}
