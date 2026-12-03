@@ -36,14 +36,17 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/freelancer_key
           chmod 600 ~/.ssh/freelancer_key
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          test -s ~/.ssh/known_hosts
+          [[ -n "$SSH_KEY" ]] || { echo "::error::VPS_SSH_KEY missing"; exit 1; }
+          [[ -n "$KNOWN_HOSTS" ]] || { echo "::error::VPS_KNOWN_HOSTS missing"; exit 1; }
       - name: Upload and install isolated runtime
         env:
           HOST: ${{ secrets.VPS_HOST }}
-          USER: ${{ secrets.VPS_USER }}
+          VPS_LOGIN: ${{ secrets.VPS_USER }}
         run: |
           set -eu
-          test "$USER" = freelancer
-          ssh -i ~/.ssh/freelancer_key -o StrictHostKeyChecking=yes -o BatchMode=yes "$USER@$HOST" 'test "$(id -un)" = freelancer && test -w /opt/ai-freelancer-os && command -v python3 && free -h && df -h /opt/ai-freelancer-os'
-          scp -i ~/.ssh/freelancer_key -o StrictHostKeyChecking=yes -o BatchMode=yes freelancer-release.tar.gz "$USER@$HOST:/opt/ai-freelancer-os/freelancer-release.tar.gz"
-          ssh -i ~/.ssh/freelancer_key -o StrictHostKeyChecking=yes -o BatchMode=yes "$USER@$HOST" 'set -eu; umask 077; cd /opt/ai-freelancer-os; mkdir -p private; tar -xzf freelancer-release.tar.gz; rm freelancer-release.tar.gz; test -f private/leads.csv || printf "url\n" > private/leads.csv; bash scripts/install-all.sh; echo "Installed. No agent started and no website deployed."'
+          [[ -n "$HOST" ]] || { echo "::error::VPS_HOST secret missing"; exit 1; }
+          [[ "$VPS_LOGIN" = freelancer ]] || { echo "::error::VPS_USER secret must be freelancer"; exit 1; }
+          echo "Checking SSH connection and isolated directory"
+          ssh -i ~/.ssh/freelancer_key -o StrictHostKeyChecking=yes -o BatchMode=yes "$VPS_LOGIN@$HOST" 'test "$(id -un)" = freelancer || { echo "Wrong remote user"; exit 1; }; test -w /opt/ai-freelancer-os || { echo "Isolated directory missing or not writable"; exit 1; }; command -v python3 || { echo "Python missing"; exit 1; }; free -h; df -h /opt/ai-freelancer-os'
+          scp -i ~/.ssh/freelancer_key -o StrictHostKeyChecking=yes -o BatchMode=yes freelancer-release.tar.gz "$VPS_LOGIN@$HOST:/opt/ai-freelancer-os/freelancer-release.tar.gz"
+          ssh -i ~/.ssh/freelancer_key -o StrictHostKeyChecking=yes -o BatchMode=yes "$VPS_LOGIN@$HOST" 'set -eu; umask 077; cd /opt/ai-freelancer-os; mkdir -p private; tar -xzf freelancer-release.tar.gz; rm freelancer-release.tar.gz; test -f private/leads.csv || printf "url\n" > private/leads.csv; bash scripts/install-all.sh; echo "Installed. No agent started and no website deployed."'
